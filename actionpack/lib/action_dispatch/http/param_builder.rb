@@ -114,11 +114,7 @@ module ActionDispatch
         end
 
         if after == ""
-          if k == "[]" && depth != 0
-            return (v || !Http::Utils.perform_deep_munge) ? [v] : []
-          else
-            params[k] = v
-          end
+          params[k] = v
         elsif after == "["
           params[name] = v
         elsif after == "[]"
@@ -133,8 +129,10 @@ module ActionDispatch
           end
           params[k] ||= []
           raise ParameterTypeError, "expected Array (got #{params[k].class.name}) for param `#{k}'" unless params[k].is_a?(Array)
-          # A bare [] key has nothing to merge into the last hash, it always adds an element
-          if child_key != "[]" && params_hash_type?(params[k].last) && !params_hash_has_key?(params[k].last, child_key)
+          if child_key.start_with?("[]")
+            # An array directly inside this one. Build it under a [] key, then unwrap it.
+            params[k] << store_nested_param(make_params, "[]#{child_key}", v, depth + 1)["[]"]
+          elsif params_hash_type?(params[k].last) && !params_hash_has_key?(params[k].last, child_key)
             store_nested_param(params[k].last, child_key, v, depth + 1)
           else
             params[k] << store_nested_param(make_params, child_key, v, depth + 1)

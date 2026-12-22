@@ -1,3 +1,20 @@
+*   Parse arrays of arrays in query and form parameters.
+
+    An array directly inside another array was parsed as a hash with a literal
+    `"[]"` key, and repeated keys overwrote each other.
+
+    ```ruby
+    ActionDispatch::ParamBuilder.from_query_string("x[][][a]=1&x[][][a]=2")
+
+    # Before
+    { "x" => [{ "[]" => { "a" => "2" } }] }
+
+    # After
+    { "x" => [[{ "a" => "1" }], [{ "a" => "2" }]] }
+    ```
+
+    *Durable Programming, LLC Team*
+
 *   Report errors raised by `config.exceptions_app` to `Rails.error`.
 
     Rails still returns the failsafe 500 response. Subscribers can now receive the

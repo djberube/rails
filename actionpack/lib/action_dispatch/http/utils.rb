@@ -42,9 +42,15 @@ module ActionDispatch
           unless params.valid_encoding?
             # Raise Rack::Utils::InvalidParameterError for consistency with Rack.
             # ActionDispatch::Request#GET will re-raise as a BadRequest error.
-            raise Rack::Utils::InvalidParameterError, "Invalid encoding for parameter: #{params.scrub}"
+            raise Rack::Utils::InvalidParameterError, "Invalid encoding for parameter: #{scrub_param(params)}"
           end
         end
+      end
+
+      # Makes an invalid parameter safe to use in an error message. It may be in an
+      # encoding such as UTF-16, which can't be interpolated into a UTF-8 string.
+      def self.scrub_param(param)
+        param.dup.force_encoding(Encoding::UTF_8).scrub
       end
 
       def self.set_binary_encoding(params, controller_class, action)

@@ -109,7 +109,7 @@ module ActionDispatch
           # ... and we can't validate the encoding until after we've
           # applied any template override
           unless v.valid_encoding?
-            raise InvalidParameterError, "Invalid encoding for parameter: #{v.scrub}"
+            raise InvalidParameterError, "Invalid encoding for parameter: #{Http::Utils.scrub_param(v)}"
           end
         end
 

@@ -30,6 +30,20 @@ class ParamBuilderTest < ActiveSupport::TestCase
     assert_equal({ "[foo]" => { "bar" => "baz" } }, result)
   end
 
+  test "invalid value in an encoding that is not ASCII compatible" do
+    template = { "foo" => Encoding::UTF_16LE }
+
+    error = assert_raises(ActionDispatch::InvalidParameterError) do
+      ActionDispatch::ParamBuilder.from_query_string("foo=bar", encoding_template: template)
+    end
+    assert_equal "Invalid encoding for parameter: bar", error.message
+
+    error = assert_raises(Rack::Utils::InvalidParameterError) do
+      ActionDispatch::ParamBuilder.from_hash({ "foo" => +"bar" }, encoding_template: template)
+    end
+    assert_equal "Invalid encoding for parameter: bar", error.message
+  end
+
   class RactorTest < ActiveSupport::TestCase
     include ActiveSupport::Testing::RactorsAssertions
 

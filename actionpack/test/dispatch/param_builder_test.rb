@@ -30,6 +30,14 @@ class ParamBuilderTest < ActiveSupport::TestCase
     assert_equal({ "[foo]" => { "bar" => "baz" } }, result)
   end
 
+  test "nested array after a hash in the same array" do
+    result = ActionDispatch::ParamBuilder.from_query_string("foo[][bar]=1&foo[][]=2")
+    assert_equal({ "foo" => [{ "bar" => "1" }, ["2"]] }, result)
+
+    result = ActionDispatch::ParamBuilder.from_query_string("foo[][]=1&foo[][bar]=2&foo[][]=3&foo[][bar]=4")
+    assert_equal({ "foo" => [["1"], { "bar" => "2" }, ["3"], { "bar" => "4" }] }, result)
+  end
+
   class RactorTest < ActiveSupport::TestCase
     include ActiveSupport::Testing::RactorsAssertions
 

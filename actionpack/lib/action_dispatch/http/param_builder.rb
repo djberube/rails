@@ -133,7 +133,8 @@ module ActionDispatch
           end
           params[k] ||= []
           raise ParameterTypeError, "expected Array (got #{params[k].class.name}) for param `#{k}'" unless params[k].is_a?(Array)
-          if params_hash_type?(params[k].last) && !params_hash_has_key?(params[k].last, child_key)
+          # A bare [] key has nothing to merge into the last hash, it always adds an element
+          if child_key != "[]" && params_hash_type?(params[k].last) && !params_hash_has_key?(params[k].last, child_key)
             store_nested_param(params[k].last, child_key, v, depth + 1)
           else
             params[k] << store_nested_param(make_params, child_key, v, depth + 1)
